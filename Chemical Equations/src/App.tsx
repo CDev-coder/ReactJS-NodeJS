@@ -3,6 +3,7 @@ import { Molecule } from "./components/Molecule";
 import { ReactionZone } from "./components/ReactionZone";
 import { BondItem, MoleculeItem, ReactionZoneItem } from "./types";
 import { Bond } from "./components/Bond";
+import { CustomDragLayer } from "./components/CustomDragLayer";
 import { useLanguage } from "./components/translator";
 import useIsMobile from "./utils/useIsMobile";
 
@@ -11,10 +12,9 @@ export default function App() {
   const { toggleLanguage, getText, language } = useLanguage();
 
   const isMobile = useIsMobile();
-  const SNAP_DISTANCE = isMobile ? 3 : 30;
   const MOLECULE_SIZE = isMobile ? 44 : 60;
   const GRID_COLUMNS = isMobile ? 6 : 12;
-  const GRID_ROWS = isMobile ? 6 : 6;
+  const GRID_ROWS = 6;
 
   const MOD_OBJ = useMemo(
     () => ({
@@ -23,6 +23,7 @@ export default function App() {
       C: { name: getText("carbonOption") },
       N: { name: getText("nitrogenOption") },
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [language]
   );
 
@@ -37,13 +38,13 @@ export default function App() {
       V2D1: { name: getText("doubleBondOption") },
       V2D2: { name: getText("doubleBondOption") },
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [language]
   );
 
   const [reactionGrid, setReactionGrid] = useState<ReactionZoneItem[]>([]);
   const [molecules, setMolecules] = useState<MoleculeItem[]>([]);
 
-  // Call this function whenever language or MOD_OBJ changes
   const updateMolecules = useCallback(() => {
     const newMolecules = Object.entries(MOD_OBJ).flatMap(
       ([formula, point], i) => [
@@ -60,12 +61,10 @@ export default function App() {
     setMolecules(newMolecules);
   }, [MOD_OBJ, MOLECULE_SIZE]);
 
-  // Update when language or MOD_OBJ changes
   useEffect(() => {
     updateMolecules();
-  }, [language, updateMolecules]);
+  }, [updateMolecules]);
 
-  ////////setBonds has to be mimicd like the setMole to handle the snapping.
   const [bonds, setBonds] = useState<BondItem[]>([]);
 
   const updateBonds = useCallback(() => {
@@ -84,256 +83,67 @@ export default function App() {
 
   useEffect(() => {
     updateBonds();
-  }, [language, updateBonds]);
-
-  const combinationRules = [
-    { reactants: ["H", "H"], product: "H₂" },
-    { reactants: ["H", "O"], product: "OH" },
-    { reactants: ["H₂", "O"], product: "H₂O" },
-    { reactants: ["C", "O"], product: "CO" },
-    { reactants: ["CO", "O"], product: "CO₂" },
-  ];
+  }, [updateBonds]);
 
   const handleReactionZoneDrop = useCallback(
     (item: MoleculeItem | BondItem, col: number, row: number) => {
-      console.log("handleReactionZoneDrop: ");
-      // Create a clone for the reaction grid
-      if ("formula" in item) {
-        const cloneId = `clone-${Date.now()}-${item.formula}`;
-        setReactionGrid((prev) => {
-          const filtered = prev.filter(
-            (i) => !(i.col === col && i.row === row)
+      setReactionGrid((prev) => {
+        if (item.sourceCell) {
+          const { col: fromCol, row: fromRow } = item.sourceCell;
+          if (fromCol === col && fromRow === row) {
+            return prev;
+          }
+          const movingItem = prev.find(
+            (i) => i.col === fromCol && i.row === fromRow
           );
+          if (!movingItem) {
+            return prev;
+          }
+          const targetItem = prev.find((i) => i.col === col && i.row === row);
+          const rest = prev.filter(
+            (i) =>
+              !(i.col === fromCol && i.row === fromRow) &&
+              !(i.col === col && i.row === row)
+          );
+          const updated = [...rest, { ...movingItem, col, row }];
+          if (targetItem) {
+            updated.push({ ...targetItem, col: fromCol, row: fromRow });
+          }
+          return updated;
+        }
+
+        const filtered = prev.filter((i) => !(i.col === col && i.row === row));
+        if ("formula" in item) {
+          const cloneId = `clone-${Date.now()}-${item.formula}`;
           return [
             ...filtered,
             { formula: item.formula, col, row, id: cloneId },
           ];
-        });
-        // Return original to spawn (only if it's not already a clone)
-        if (!item.id.startsWith("clone-")) {
-          handleReturnToSpawn(item);
         }
-      } else {
         const cloneId = `clone-${Date.now()}-${item.bondType}`;
-        setReactionGrid((prev) => {
-          const filtered = prev.filter(
-            (i) => !(i.col === col && i.row === row)
-          );
-          return [
-            ...filtered,
-            { bondType: item.bondType, col, row, id: cloneId },
-          ];
-        });
-        // Return original to spawn (only if it's not already a clone)
-        if (!item.id.startsWith("clone-")) {
-          handleReturnToSpawn(item);
-        }
-      }
+        return [
+          ...filtered,
+          { bondType: item.bondType, col, row, id: cloneId },
+        ];
+      });
     },
     []
   );
 
-  // Remove molecule from grid and return to spawn
   const handleRemoveFromGrid = useCallback((col: number, row: number) => {
-    // Simply remove from grid without creating new molecules
     setReactionGrid((prev) =>
       prev.filter((i) => !(i.col === col && i.row === row))
     );
   }, []);
 
-  const handleClearGrid = () => {
+  const handleClearGrid = useCallback(() => {
     setReactionGrid([]);
-  };
+  }, []);
 
   const handleLangaugeChange = () => {
     toggleLanguage();
   };
 
-  // Return molecule to its spawn point
-  const handleReturnToSpawn = (item: MoleculeItem | BondItem) => {
-    console.log("handleReturnToSpawn");
-    // Only return original molecules (not clones) to spawn
-    if (!item.id.includes("clone-")) {
-      setMolecules((prev) =>
-        prev.map((mol) =>
-          mol.id === item.id
-            ? {
-                ...mol,
-                parentId: undefined,
-              }
-            : mol
-        )
-      );
-    }
-  };
-
-  const handleReturnBondToSpawn = (item: BondItem) => {
-    if (!item.id.includes("clone-")) {
-      setBonds((prev) =>
-        prev.map((bon) =>
-          bon.id === item.id
-            ? {
-                ...bon,
-                parentId: undefined,
-              }
-            : bon
-        )
-      );
-    }
-  };
-
-  const handleDetech = () => {
-    console.log("handleDetech trigger");
-  };
-
-  // Handle molecule snapping in the workspace
-  const handleDrop = (item: MoleculeItem | BondItem, monitor: any) => {
-    console.log("handleDrop NOW");
-    const offset = monitor.getClientOffset();
-    if (!offset || !containerRef.current) return;
-
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const x = offset.x - containerRect.left;
-    const y = offset.y - containerRect.top;
-    console.log("DROPPING X: " + x + " | y: " + y);
-
-    if ("formula" in item) {
-      const didSnap = trySnapMolecules(item, x, y);
-      if (!didSnap) {
-        setMolecules((prev) =>
-          prev.map((mol) => (mol.id === item.id ? { ...mol, x, y } : mol))
-        );
-      }
-    } else {
-      const didSnap = trySnapBonds(item, x, y);
-      if (!didSnap) {
-        setBonds((prev) =>
-          prev.map((mol) => (mol.id === item.id ? { ...mol, x, y } : mol))
-        );
-      }
-    }
-  };
-
-  // Try to snap molecules together in workspace
-  const trySnapMolecules = (
-    draggedItem: MoleculeItem,
-    x: number,
-    y: number
-  ): boolean => {
-    let didSnap = false;
-
-    setMolecules((prev) => {
-      const potentialParents = prev.filter(
-        (m) =>
-          m.id !== draggedItem.id &&
-          !m.parentId &&
-          distance(x, y, (m.width || 0) / 2, (m.height || 0) / 2) <
-            SNAP_DISTANCE
-      );
-
-      if (potentialParents.length > 0) {
-        didSnap = true;
-        const parent = potentialParents[0];
-        const rule = combinationRules.find(
-          (r) =>
-            r.reactants.includes(parent.formula) &&
-            r.reactants.includes(draggedItem.formula)
-        );
-
-        if (rule) {
-          return prev.map((mol) => {
-            if (mol.id === parent.id) {
-              return {
-                ...mol,
-                formula: rule.product,
-                attachedMolecules: [
-                  ...(mol.attachedMolecules || []),
-                  { ...draggedItem },
-                ],
-                width: (mol.width || 0) * 1.2,
-                height: (mol.height || 0) * 1.2,
-              };
-            }
-            if (mol.id === draggedItem.id) {
-              return {
-                ...mol,
-                parentId: parent.id,
-                width: (mol.width || 0) * 0.8,
-                height: (mol.height || 0) * 0.8,
-              };
-            }
-            return mol;
-          });
-        }
-      }
-      return prev;
-    });
-
-    return didSnap;
-  };
-  const trySnapBonds = (
-    draggedItem: BondItem,
-    x: number,
-    y: number
-  ): boolean => {
-    let didSnap = false;
-
-    setBonds((prev) => {
-      const potentialParents = prev.filter(
-        (m) =>
-          m.id !== draggedItem.id &&
-          !m.parentId &&
-          distance(x, y, (m.width || 0) / 2, (m.height || 0) / 2) <
-            SNAP_DISTANCE
-      );
-
-      if (potentialParents.length > 0) {
-        didSnap = true;
-        const parent = potentialParents[0];
-        const rule = combinationRules.find(
-          (r) =>
-            r.reactants.includes(parent.bondType) &&
-            r.reactants.includes(draggedItem.bondType)
-        );
-
-        if (rule) {
-          return prev.map((mol) => {
-            if (mol.id === parent.id) {
-              return {
-                ...mol,
-                formula: rule.product,
-                attachedMolecules: [
-                  ...(mol.attachedMolecules || []),
-                  { ...draggedItem },
-                ],
-                width: (mol.width || 0) * 1.2,
-                height: (mol.height || 0) * 1.2,
-              };
-            }
-            if (mol.id === draggedItem.id) {
-              return {
-                ...mol,
-                parentId: parent.id,
-                width: (mol.width || 0) * 0.8,
-                height: (mol.height || 0) * 0.8,
-              };
-            }
-            return mol;
-          });
-        }
-      }
-      return prev;
-    });
-
-    return didSnap;
-  };
-
-  // Helper to calculate distance between points
-  const distance = (x1: number, y1: number, x2: number, y2: number) => {
-    return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
-  };
-
-  //////USE MEMO
   const reactionZoneProps = useMemo(
     () => ({
       reaction: reactionGrid,
@@ -357,6 +167,7 @@ export default function App() {
 
   return (
     <div className="parentDiv" ref={containerRef}>
+      <CustomDragLayer />
       <div className="titleDiv">
         <h1 style={{ color: "#2c3e50", marginBottom: "24px" }}>
           <a href="" style={{ marginRight: "5px" }}>
@@ -391,14 +202,11 @@ export default function App() {
             <div className="moleculeSectionDiv">
               <div className="moleculeWrapper">
                 {molecules
-                  .filter((mol) => !mol.id.startsWith("clone-")) // Only render original
+                  .filter((mol) => !mol.id.startsWith("clone-"))
                   .map((molecule) => (
                     <Molecule
                       key={molecule.id}
                       {...molecule}
-                      onDetach={handleDetech}
-                      onDrop={handleDrop}
-                      onReturnToSpawn={handleReturnToSpawn}
                       spawnPoint={molecule.spawnPoint}
                       style={{
                         ...(molecule.parentId && {
@@ -418,14 +226,11 @@ export default function App() {
             <div className="bondSectionDiv">
               <div className="bondWrapper">
                 {bonds
-                  .filter((bon) => !bon.id.startsWith("clone-")) // Only render original
+                  .filter((bon) => !bon.id.startsWith("clone-"))
                   .map((bond) => (
                     <Bond
                       key={bond.id}
                       {...bond}
-                      onDetach={handleDetech}
-                      onDrop={handleDrop}
-                      onReturnToSpawn={handleReturnBondToSpawn}
                       style={{
                         ...(bond.parentId && {
                           transform: "scale(0.8)",

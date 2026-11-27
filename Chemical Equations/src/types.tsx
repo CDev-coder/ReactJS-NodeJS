@@ -1,3 +1,8 @@
+export interface GridCellCoords {
+  col: number;
+  row: number;
+}
+
 export interface MoleculeItem {
   mapIndex?: number;
   id: string;
@@ -7,7 +12,8 @@ export interface MoleculeItem {
   parentId?: string | null;
   spawnPoint?: { name: string };
   attachedMolecules?: MoleculeItem[];
-  snappedToGrid?: { col: number; row: number }; // Track grid position
+  snappedToGrid?: GridCellCoords;
+  sourceCell?: GridCellCoords;
 }
 
 export interface BondItem {
@@ -19,10 +25,12 @@ export interface BondItem {
   parentId?: string | null;
   attachedMolecules?: BondItem[];
   spawnPoint?: { name: string };
-  snappedToGrid?: { col: number; row: number }; // Track grid position
+  snappedToGrid?: GridCellCoords;
+  sourceCell?: GridCellCoords;
 }
 
 export interface ReactionZoneItem {
+  id?: string;
   formula?: string;
   bondType?: string;
   col: number;
@@ -36,15 +44,9 @@ export interface CombinationRule {
 }
 
 export interface MoleculeProps extends MoleculeItem {
-  onDrop: (item: MoleculeItem, monitor: any) => void;
-  onDetach: (item: MoleculeItem) => void;
-  onReturnToSpawn: (item: MoleculeItem) => void;
   style?: React.CSSProperties;
 }
 
 export interface BondProps extends BondItem {
-  onDrop: (item: BondItem, monitor: any) => void;
-  onDetach: (item: BondItem) => void;
-  onReturnToSpawn: (item: BondItem) => void;
   style?: React.CSSProperties;
 }
