@@ -121,19 +121,27 @@ h3 {
 }
 
 .moleculeLabel {
-    font-size: 12px;
-    padding: 0px 3px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0;
     border-radius: 4px;
     text-align: center;
-    margin-top: 4px;
+    margin: 0;
+    position: relative;
+    z-index: 1;
 }
 
 .moleculeImage {
     position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    z-index: -1;
+    box-sizing: border-box;
+    z-index: 0;
 }
 
 .H_Image {
@@ -157,13 +165,21 @@ h3 {
 
 .dropImage {
     position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: 50px;
     height: 50px;
     border-radius: 50%;
+    box-sizing: border-box;
+    z-index: 0;
 }
 
 .dropSpan {
-    font-Size: "1.1em";
+    font-size: 1.05em;
+    font-weight: 600;
+    line-height: 1;
+    position: relative;
     z-index: 2;
 }
 
@@ -201,9 +217,9 @@ h3 {
     padding: 4px;
     border-radius: 4px;
     cursor: grab;
+    display: flex;
     justify-content: center;
     align-items: center;
-    display: grid;
     position: relative;
     box-sizing: border-box;
     overflow: hidden;
@@ -213,11 +229,12 @@ h3 {
 }
 
 .bondLine {
-    transform-origin: center center;
+    display: flex;
     justify-content: center;
-    display: grid;
+    align-items: center;
+    width: 100%;
+    height: 100%;
     position: relative;
-    transform: translateY(50%);
 }
 
 .reactionZoneDiv {
@@ -304,9 +321,9 @@ display: flex;
 }
 
 ._SVG {
-    width: 100%;
-    height: auto;
-    max-width: 50px;
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
 }
 
 .workSpaceAreaDiv {

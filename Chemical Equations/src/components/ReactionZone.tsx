@@ -92,8 +92,8 @@ const DraggableGridItem = ({
           <div
             className={"dropImage " + item.formula + "_Image"}
             style={{
-              width: `${Math.max(gridSize - 8, 32)}px`,
-              height: `${Math.max(gridSize - 8, 32)}px`,
+              width: `${Math.max(gridSize - 12, 30)}px`,
+              height: `${Math.max(gridSize - 12, 30)}px`,
             }}
           />
           <span className={"dropSpan " + item.formula + "_Text"}>

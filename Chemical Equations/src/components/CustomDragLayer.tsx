@@ -75,8 +75,8 @@ export const CustomDragLayer = () => {
             <div
               className={`moleculeImage ${item.formula}_Image`}
               style={{
-                width: `${Math.max(width - 10, 32)}px`,
-                height: `${Math.max(height - 10, 32)}px`,
+                width: `${Math.max(width - 10, 30)}px`,
+                height: `${Math.max(height - 10, 30)}px`,
               }}
             />
             <div className="moleculeLabel">{item.formula}</div>

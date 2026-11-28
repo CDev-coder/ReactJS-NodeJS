@@ -60,8 +60,8 @@ export const Molecule = ({
         <div
           className={"moleculeImage " + formula + "_Image"}
           style={{
-            width: `${Math.max(width - 6, 32)}px`,
-            height: `${Math.max(height - 6, 32)}px`,
+            width: `${Math.max(width - 10, 30)}px`,
+            height: `${Math.max(height - 10, 30)}px`,
           }}
         />
         <div className="moleculeLabel">{formula}</div>

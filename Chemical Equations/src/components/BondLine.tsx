@@ -11,160 +11,94 @@ interface SvgLineProps {
   parentType: string;
 }
 
+const VIEWBOX_SIZE = 48;
+const CENTER = VIEWBOX_SIZE / 2;
+const LINE_START = 7;
+const LINE_END = VIEWBOX_SIZE - 7;
+const DOUBLE_OFFSET = 5;
+
+const getRotationAngle = (lineType: string): number => {
+  switch (lineType) {
+    case "V1S":
+    case "V2S":
+      return -90;
+    case "V1D1":
+    case "V2D1":
+      return -45;
+    case "V1D2":
+    case "V2D2":
+      return 45;
+    default:
+      return 0;
+  }
+};
+
+const isDoubleBond = (lineType: string): boolean => {
+  return (
+    lineType === "V2" ||
+    lineType === "V2S" ||
+    lineType === "V2D1" ||
+    lineType === "V2D2"
+  );
+};
+
 const BondLine: React.FC<SvgLineProps> = ({
-  width = 50,
-  height = 50,
   color = "black",
   className = "",
   lineType = "",
-  parentHeight = 0,
-  parentType = "",
+  parentWidth,
+  parentHeight,
 }) => {
-  const y = 2;
-
-  const renderExtraLine = (lineType: string) => {
-    switch (lineType) {
-      case "V2":
-      case "V2D1":
-      case "V2D2":
-        return (
-          <line
-            x1="0"
-            y1={y + 10}
-            x2={width}
-            y2={y + 10}
-            stroke={color}
-            strokeWidth={4}
-          />
-        );
-      case "V2S":
-        return (
-          <line
-            x1="0"
-            y1={y + 10}
-            x2={width}
-            y2={y + 10}
-            stroke={color}
-            strokeWidth={4}
-          />
-        );
-      default:
-        return null;
-    }
-  };
-
-  const getLinePosition = (lineType: string) => {
-    switch (lineType) {
-      case "V1S":
-        if (parentType == "Bond") {
-          return {
-            transform: "rotate(-90deg)",
-            left: parentHeight / 3 + 8 + "px",
-          };
-        } else {
-          return {
-            transform: "rotate(-90deg)",
-            left: parentHeight / 3 + 3 + "px",
-          };
-        }
-      case "V2S":
-        if (parentType == "Bond") {
-          return {
-            transform: "rotate(-90deg)",
-            left: parentHeight / 3 + 4 + "px",
-          };
-        } else {
-          return {
-            transform: "rotate(-90deg)",
-            left: parentHeight / 4 + 3 + "px",
-          };
-        }
-      case "V1D1":
-        if (parentType == "Bond") {
-          return {
-            left: parentHeight / 4 + "px",
-            top: parentHeight / 4 + 5 + "px",
-            transform: "rotate(-45deg)",
-          };
-        } else {
-          return {
-            left: parentHeight / 4 + "px",
-            top: parentHeight / 4 + "px",
-            transform: "rotate(-45deg)",
-          };
-        }
-      case "V1D2":
-        if (parentType == "Bond") {
-          return {
-            right: parentHeight / 4 + "px",
-            top: parentHeight / 4 + 5 + "px",
-            transform: "rotate(45deg)",
-          };
-        } else {
-          return {
-            right: parentHeight / 4 + "px",
-            top: parentHeight / 4 + "px",
-            transform: "rotate(45deg)",
-          };
-        }
-      case "V2D1":
-        if (parentType == "Bond") {
-          return {
-            left: parentHeight / 4 - 2 + "px",
-            top: parentHeight / 4 + 1 + "px",
-            transform: "rotate(-45deg)",
-          };
-        } else {
-          return {
-            left: parentHeight / 4 - 3 + "px",
-            top: parentHeight / 4 - 3 + "px",
-            transform: "rotate(-45deg)",
-          };
-        }
-      case "V2D2":
-        if (parentType == "Bond") {
-          return {
-            right: parentHeight / 4 - 2 + "px",
-            top: parentHeight / 4 + 1 + "px",
-            transform: "rotate(45deg)",
-          };
-        } else {
-          return {
-            right: parentHeight / 4 - 3 + "px",
-            top: parentHeight / 4 - 3 + "px",
-            transform: "rotate(45deg)",
-          };
-        }
-      default:
-        return {};
-    }
-  };
+  const angle = getRotationAngle(lineType);
+  const doubleBond = isDoubleBond(lineType);
+  const targetSize = parentHeight || parentWidth;
+  const svgSize = targetSize ? Math.max(Math.round(targetSize * 0.78), 28) : 40;
 
   return (
-    <div
-      className={"bondLine"}
-      id={"bondLine_" + lineType}
-      style={getLinePosition(lineType)}
-    >
+    <div className="bondLine" id={"bondLine_" + lineType}>
       <svg
-        width={width}
-        height={height}
+        width={svgSize}
+        height={svgSize}
+        viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
         xmlns="http://www.w3.org/2000/svg"
         className={className + "_SVG"}
         role="img"
         aria-label="Line"
       >
-        {
-          <line
-            x1="0"
-            y1={y}
-            x2={width}
-            y2={y}
-            stroke={color}
-            strokeWidth={4}
-          />
-        }
-        {renderExtraLine(lineType)}
+        <g transform={`rotate(${angle} ${CENTER} ${CENTER})`}>
+          {doubleBond ? (
+            <>
+              <line
+                x1={LINE_START}
+                y1={CENTER - DOUBLE_OFFSET}
+                x2={LINE_END}
+                y2={CENTER - DOUBLE_OFFSET}
+                stroke={color}
+                strokeWidth={4}
+                strokeLinecap="round"
+              />
+              <line
+                x1={LINE_START}
+                y1={CENTER + DOUBLE_OFFSET}
+                x2={LINE_END}
+                y2={CENTER + DOUBLE_OFFSET}
+                stroke={color}
+                strokeWidth={4}
+                strokeLinecap="round"
+              />
+            </>
+          ) : (
+            <line
+              x1={LINE_START}
+              y1={CENTER}
+              x2={LINE_END}
+              y2={CENTER}
+              stroke={color}
+              strokeWidth={4}
+              strokeLinecap="round"
+            />
+          )}
+        </g>
       </svg>
     </div>
   );
