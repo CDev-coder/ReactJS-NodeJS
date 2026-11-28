@@ -278,7 +278,7 @@ export const ReactionZone = ({
           gridTemplateColumns: `repeat(${grid_columns}, ${grid_size}px)`,
           gridTemplateRows: `repeat(${grid_rows}, ${grid_size}px)`,
           gap: `${GRID_GAP}px`,
-          marginBottom: "16px",
+          marginBottom: "10px",
         }}
       >
         {Array.from({ length: grid_rows * grid_columns }).map((_, index) => {

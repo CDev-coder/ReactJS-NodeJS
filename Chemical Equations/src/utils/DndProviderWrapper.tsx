@@ -9,7 +9,7 @@ const touchBackendOptions = {
   ignoreContextMenu: true,
   delayTouchStart: 0,
   delayMouseStart: 0,
-  touchSlop: 2,
+  touchSlop: 4,
 };
 
 export const DndProviderWrapper = ({ children }: { children: ReactNode }) => {

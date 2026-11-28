@@ -12,7 +12,11 @@ export default function App() {
   const { toggleLanguage, getText, language } = useLanguage();
 
   const isMobile = useIsMobile();
+  const [mobilePaletteTab, setMobilePaletteTab] = useState<"molecules" | "bonds">(
+    "molecules"
+  );
   const MOLECULE_SIZE = isMobile ? 44 : 60;
+  const GRID_SIZE = isMobile ? 48 : MOLECULE_SIZE + 10;
   const GRID_COLUMNS = isMobile ? 6 : 12;
   const GRID_ROWS = 6;
 
@@ -147,7 +151,7 @@ export default function App() {
   const reactionZoneProps = useMemo(
     () => ({
       reaction: reactionGrid,
-      grid_size: MOLECULE_SIZE + 10,
+      grid_size: GRID_SIZE,
       grid_columns: GRID_COLUMNS,
       grid_rows: GRID_ROWS,
       onDrop: handleReactionZoneDrop,
@@ -156,7 +160,7 @@ export default function App() {
     }),
     [
       reactionGrid,
-      MOLECULE_SIZE,
+      GRID_SIZE,
       GRID_COLUMNS,
       GRID_ROWS,
       handleReactionZoneDrop,
@@ -165,90 +169,156 @@ export default function App() {
     ]
   );
 
-  return (
-    <div className="parentDiv" ref={containerRef}>
-      <CustomDragLayer />
-      <div className="titleDiv">
-        <h1 style={{ color: "#2c3e50", marginBottom: "24px" }}>
-          <a href="" style={{ marginRight: "5px" }}>
-            <img className="chemLogo" src="./chemical-formula.svg" />
-          </a>
-          {getText("titleText")}
-        </h1>
-      </div>
-      <div className="workSpaceAreaDiv">
-        <div className="langDiv">
-          <button
-            className="langButton"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleLangaugeChange();
+  const renderMolecules = () => (
+    <div className="moleculeWrapper">
+      {molecules
+        .filter((mol) => !mol.id.startsWith("clone-"))
+        .map((molecule) => (
+          <Molecule
+            key={molecule.id}
+            {...molecule}
+            spawnPoint={molecule.spawnPoint}
+            style={{
+              ...(molecule.parentId && {
+                transform: "scale(0.8)",
+                opacity: 0.8,
+                borderStyle: "dashed",
+                zIndex: 1,
+              }),
             }}
-          >
-            {getText("langButton")}
-          </button>
-        </div>
-        <div className="draggableAreaDiv">
-          <div className="moleculeSectionContainer">
-            <h3
-              style={{
-                color: "#34495e",
-                marginBottom: "12px",
-                textAlign: "center",
+          />
+        ))}
+    </div>
+  );
+
+  const renderBonds = () => (
+    <div className="bondWrapper">
+      {bonds
+        .filter((bon) => !bon.id.startsWith("clone-"))
+        .map((bond) => (
+          <Bond
+            key={bond.id}
+            {...bond}
+            style={{
+              ...(bond.parentId && {
+                transform: "scale(0.8)",
+                opacity: 0.8,
+                borderStyle: "dashed",
+                zIndex: 1,
+              }),
+            }}
+          />
+        ))}
+    </div>
+  );
+
+  return (
+    <div className={`parentDiv ${isMobile ? "mobileLayout" : ""}`} ref={containerRef}>
+      <CustomDragLayer />
+      {isMobile ? (
+        <div className="mobileShell">
+          <header className="mobileTopBar">
+            <h1 className="mobileTitle">
+              <a href="" className="mobileLogoLink">
+                <img className="chemLogo" src="./chemical-formula.svg" />
+              </a>
+              <span>{getText("titleText")}</span>
+            </h1>
+            <button
+              className="langButton mobileLangButton"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleLangaugeChange();
               }}
             >
-              {getText("moleculeSection")}
-            </h3>
-            <div className="moleculeSectionDiv">
-              <div className="moleculeWrapper">
-                {molecules
-                  .filter((mol) => !mol.id.startsWith("clone-"))
-                  .map((molecule) => (
-                    <Molecule
-                      key={molecule.id}
-                      {...molecule}
-                      spawnPoint={molecule.spawnPoint}
-                      style={{
-                        ...(molecule.parentId && {
-                          transform: "scale(0.8)",
-                          opacity: 0.8,
-                          borderStyle: "dashed",
-                          zIndex: 1,
-                        }),
-                      }}
-                    />
-                  ))}
+              {language.toUpperCase()}
+            </button>
+          </header>
+
+          <main className="mobileWorkspace">
+            <div className="reactionZoneDiv">
+              <ReactionZone {...reactionZoneProps} />
+            </div>
+          </main>
+
+          <section className="mobileDock" aria-label="Molecule and bond palette">
+            <div className="mobileDockTabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePaletteTab === "molecules"}
+                className={`mobileDockTab ${
+                  mobilePaletteTab === "molecules" ? "active" : ""
+                }`}
+                onClick={() => setMobilePaletteTab("molecules")}
+              >
+                {getText("moleculeSection")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePaletteTab === "bonds"}
+                className={`mobileDockTab ${
+                  mobilePaletteTab === "bonds" ? "active" : ""
+                }`}
+                onClick={() => setMobilePaletteTab("bonds")}
+              >
+                {getText("bondSection")}
+              </button>
+            </div>
+            <div className="mobileDockTray">
+              {mobilePaletteTab === "molecules"
+                ? renderMolecules()
+                : renderBonds()}
+            </div>
+          </section>
+        </div>
+      ) : (
+        <>
+          <div className="titleDiv">
+            <h1 style={{ color: "#2c3e50", marginBottom: "24px" }}>
+              <a href="" style={{ marginRight: "5px" }}>
+                <img className="chemLogo" src="./chemical-formula.svg" />
+              </a>
+              {getText("titleText")}
+            </h1>
+          </div>
+          <div className="workSpaceAreaDiv">
+            <div className="langDiv">
+              <button
+                className="langButton"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleLangaugeChange();
+                }}
+              >
+                {getText("langButton")}
+              </button>
+            </div>
+            <div className="draggableAreaDiv">
+              <div className="moleculeSectionContainer">
+                <h3
+                  style={{
+                    color: "#34495e",
+                    marginBottom: "12px",
+                    textAlign: "center",
+                  }}
+                >
+                  {getText("moleculeSection")}
+                </h3>
+                <div className="moleculeSectionDiv">{renderMolecules()}</div>
+              </div>
+              <div className="bondSectionContainer">
+                <h3 className="bondSectionHeader">{getText("bondSection")}</h3>
+                <div className="bondSectionDiv">{renderBonds()}</div>
               </div>
             </div>
-          </div>
-          <div className="bondSectionContainer">
-            <h3 className="bondSectionHeader">{getText("bondSection")}</h3>
-            <div className="bondSectionDiv">
-              <div className="bondWrapper">
-                {bonds
-                  .filter((bon) => !bon.id.startsWith("clone-"))
-                  .map((bond) => (
-                    <Bond
-                      key={bond.id}
-                      {...bond}
-                      style={{
-                        ...(bond.parentId && {
-                          transform: "scale(0.8)",
-                          opacity: 0.8,
-                          borderStyle: "dashed",
-                          zIndex: 1,
-                        }),
-                      }}
-                    />
-                  ))}
-              </div>
+            <div className="reactionZoneDiv">
+              <ReactionZone {...reactionZoneProps} />
             </div>
           </div>
-        </div>
-        <div className="reactionZoneDiv">
-          <ReactionZone {...reactionZoneProps} />
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

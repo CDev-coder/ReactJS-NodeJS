@@ -1,5 +1,7 @@
+html,
 body{
     margin: 0;
+    overscroll-behavior-y: none;
 }
 
 #root {
@@ -314,14 +316,177 @@ display: flex;
 }
 
 .equalAreaDiv{
-    padding: "12px";
-    background-color: "#f0f0f0";
-    border-radius: "4px";
-    text-align: "center";
+    padding: 8px 12px;
+    background-color: #f0f0f0;
+    border-radius: 6px;
+    text-align: center;
 }
 
 
 @media screen and (max-width: 767px) {
+    html,
+    body,
+    #root {
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
+    .parentDiv.mobileLayout {
+        height: 100dvh;
+        width: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        display: flex;
+        flex-direction: column;
+        background: #f5f7fa;
+    }
+
+    .mobileShell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        text-size-adjust: 100%;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    .mobileTopBar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: calc(6px + env(safe-area-inset-top)) 12px 6px 12px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        flex-shrink: 0;
+    }
+
+    .mobileTitle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 1.1rem;
+        color: #2c3e50;
+    }
+
+    .mobileLogoLink {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .mobileTopBar .chemLogo {
+        width: 26px;
+        height: 26px;
+    }
+
+    .mobileLangButton {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+        cursor: pointer;
+    }
+
+    .mobileWorkspace {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 8px;
+        overflow: hidden;
+    }
+
+    .mobileWorkspace .reactionSpace {
+        padding: 8px 10px;
+    }
+
+    .mobileWorkspace .reactionHeader h3 {
+        margin-bottom: 6px !important;
+        font-size: 1rem;
+    }
+
+    .mobileWorkspace .reactionHeaderButton {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        min-height: 30px;
+    }
+
+    .mobileDock {
+        flex-shrink: 0;
+        background: #ffffff;
+        border-top: 1px solid #cbd5e1;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 10px;
+        touch-action: none;
+    }
+
+    .mobileDockTabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: #e2e8f0;
+        padding: 3px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+    }
+
+    .mobileDockTab {
+        border: none;
+        border-radius: 8px;
+        padding: 7px 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        background: transparent;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mobileDockTab.active {
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .mobileDockTray {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 76px;
+    }
+
+    .mobileDock .moleculeMaster,
+    .mobileDock .bondMaster {
+        width: auto;
+        margin-bottom: 2px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .mobileDock .moleculeWrapper {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+    }
+
+    .mobileDock .bondWrapper {
+        grid-template-columns: repeat(4, 1fr);
+        row-gap: 6px;
+        column-gap: 14px;
+    }
+
+    .mobileDock .obj_Label {
+        font-size: 11px;
+        margin-top: 2px;
+        padding: 0 4px;
+    }
+
     .workSpaceAreaDiv {
         text-size-adjust: 100%;
         -webkit-text-size-adjust: 100%;
@@ -356,6 +521,7 @@ display: flex;
 
     .draggableAreaDiv {
         display: flex;
+        flex-wrap: wrap;
         gap: 20px;
         justify-content: center;
         padding: 0 16px 16px 16px;
