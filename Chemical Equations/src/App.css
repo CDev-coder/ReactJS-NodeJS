@@ -64,6 +64,9 @@ h3 {
 .bondMaster {
     width: 100%;
     margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 /* For the draggable area specifically */
